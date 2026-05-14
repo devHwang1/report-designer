@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
 
   <!-- ═══════════════════════════════════════════════════
@@ -27,7 +29,12 @@
     <div class="gnav-right">
       <!-- File open lives here as dark-utility button -->
       <label class="btn-dark-utility" id="openBtn" title="이미지 불러오기" role="button" tabindex="0">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="16" x2="12" y2="4"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1" />
+          <polyline points="8 12 12 16 16 12" />
+          <line x1="12" y1="16" x2="12" y2="4" />
+        </svg>
         이미지 열기
         <input type="file" id="fileInput" accept="image/*" hidden />
       </label>
@@ -43,13 +50,19 @@
     <div class="subnav-right">
       <!-- Undo / Reset — utility rect buttons (rounded-sm) -->
       <button class="btn btn-utility" id="undoBtn" title="Ctrl+Z">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 14 4 9 9 4" />
+          <path d="M20 20v-7a4 4 0 00-4-4H4" />
+        </svg>
         실행취소
       </button>
       <button class="btn btn-utility" id="resetBtn">초기화</button>
 
       <!-- Export — primary pill (Action Blue) -->
       <button class="btn btn-save" id="exportBtn">완성 이미지 저장</button>
+      <button class="btn btn-save" id="aiWikiBtn"
+        style="background: linear-gradient(135deg, #8e24aa, #1e88e5); margin-left: 8px;">✨ AI 설계서 자동 등록</button>
     </div>
   </div>
 
@@ -70,11 +83,16 @@
       <div class="opt-group">
         <label class="opt-label">색상</label>
         <div class="color-swatches" id="colorSwatches" role="radiogroup" aria-label="마커 색상 선택">
-          <button class="swatch active" data-color="red"    style="background:#e53935" title="빨강"  aria-label="빨강"  role="radio" aria-checked="true"></button>
-          <button class="swatch"        data-color="blue"   style="background:#1e88e5" title="파랑"  aria-label="파랑"  role="radio" aria-checked="false"></button>
-          <button class="swatch"        data-color="green"  style="background:#43a047" title="초록"  aria-label="초록"  role="radio" aria-checked="false"></button>
-          <button class="swatch"        data-color="purple" style="background:#8e24aa" title="보라"  aria-label="보라"  role="radio" aria-checked="false"></button>
-          <button class="swatch"        data-color="black"  style="background:#212121" title="검정"  aria-label="검정"  role="radio" aria-checked="false"></button>
+          <button class="swatch active" data-color="red" style="background:#e53935" title="빨강" aria-label="빨강"
+            role="radio" aria-checked="true"></button>
+          <button class="swatch" data-color="blue" style="background:#1e88e5" title="파랑" aria-label="파랑" role="radio"
+            aria-checked="false"></button>
+          <button class="swatch" data-color="green" style="background:#43a047" title="초록" aria-label="초록" role="radio"
+            aria-checked="false"></button>
+          <button class="swatch" data-color="purple" style="background:#8e24aa" title="보라" aria-label="보라" role="radio"
+            aria-checked="false"></button>
+          <button class="swatch" data-color="black" style="background:#212121" title="검정" aria-label="검정" role="radio"
+            aria-checked="false"></button>
         </div>
       </div>
 
@@ -101,9 +119,14 @@
         <!-- Empty state -->
         <div class="canvas-empty" id="canvasEmpty">
           <div class="empty-icon" aria-hidden="true">
-            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
           </div>
-          <p>이미지를 불러오면<br/>여기에 표시됩니다</p>
+          <p>이미지를 불러오면<br />여기에 표시됩니다</p>
           <label class="btn btn-primary" style="cursor:pointer;" role="button" tabindex="0">
             이미지 선택
             <input type="file" accept="image/*" class="file-trigger" hidden />
@@ -146,13 +169,7 @@
         </div>
 
         <div class="input-row">
-          <input
-            type="text"
-            id="noteInput"
-            class="note-input"
-            placeholder="설명 입력 후 Enter"
-            aria-label="마커 설명 입력"
-          />
+          <input type="text" id="noteInput" class="note-input" placeholder="설명 입력 후 Enter" aria-label="마커 설명 입력" />
           <button class="btn btn-apply" id="applyBtn">적용</button>
         </div>
 
@@ -165,6 +182,40 @@
   <!-- Toast notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Export Info Modal -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header" id="modalTitle">설계서 정보</div>
+      <div class="modal-body">
+        <div class="modal-input-group">
+          <label for="fileCodeInput">설계서 제목</label>
+          <input type="text" id="fileCodeInput" placeholder="예: BL_0010" />
+        </div>
+        <div class="modal-input-group">
+          <label for="menuCodeInput">메뉴코드</label>
+          <input type="text" id="menuCodeInput" placeholder="예: BLC0010" />
+        </div>
+        <div class="modal-input-group">
+          <label for="menuNameInput">메뉴명</label>
+          <input type="text" id="menuNameInput" placeholder="예: 수주등록" />
+        </div>
+        <div class="modal-input-group">
+          <label for="authorInput">작성자</label>
+          <input type="text" id="authorInput" placeholder="예: 황재승A" />
+        </div>
+        <div class="modal-input-group">
+          <label for="wikiUrlInput">설계서 저장위치 URL</label>
+          <input type="text" id="wikiUrlInput" placeholder="위키폴더 URL을 입력하세요" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-utility" id="cancelExportBtn">취소</button>
+        <button class="btn btn-save" id="confirmExportBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
+
 </html>

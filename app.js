@@ -15,26 +15,37 @@ const state = {
 };
 
 // ── DOM refs ────────────────────────────────────────────
-const canvas      = document.getElementById('mainCanvas');
-const ctx         = canvas.getContext('2d');
-const fileInput   = document.getElementById('fileInput');
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+const fileInput = document.getElementById('fileInput');
 const markerRadiusInput = document.getElementById('markerRadius');
-const radiusVal   = document.getElementById('radiusVal');
-const startNoInput= document.getElementById('startNo');
-const noteInput   = document.getElementById('noteInput');
+const radiusVal = document.getElementById('radiusVal');
+const startNoInput = document.getElementById('startNo');
+const noteInput = document.getElementById('noteInput');
 const isFixedText = document.getElementById('isFixedText');
-const applyBtn    = document.getElementById('applyBtn');
-const undoBtn     = document.getElementById('undoBtn');
-const resetBtn    = document.getElementById('resetBtn');
-const exportBtn   = document.getElementById('exportBtn');
-const tableBody   = document.getElementById('markerTableBody');
+const applyBtn = document.getElementById('applyBtn');
+const undoBtn = document.getElementById('undoBtn');
+const resetBtn = document.getElementById('resetBtn');
+const exportBtn = document.getElementById('exportBtn');
+const aiWikiBtn = document.getElementById('aiWikiBtn');
+const tableBody = document.getElementById('markerTableBody');
 const canvasEmpty = document.getElementById('canvasEmpty');
-const toast       = document.getElementById('toast');
+const toast = document.getElementById('toast');
+
+// Modal refs
+const exportModal = document.getElementById('exportModal');
+const fileCodeInput = document.getElementById('fileCodeInput');
+const menuCodeInput = document.getElementById('menuCodeInput');
+const menuNameInput = document.getElementById('menuNameInput');
+const authorInput = document.getElementById('authorInput');
+const wikiUrlInput = document.getElementById('wikiUrlInput');
+const cancelExportBtn = document.getElementById('cancelExportBtn');
+const confirmExportBtn = document.getElementById('confirmExportBtn');
 
 // ── Helpers ─────────────────────────────────────────────
-const getRadius   = () => parseInt(markerRadiusInput.value, 10);
-const getStartNo  = () => parseInt(startNoInput.value, 10);
-const setStartNo  = (n) => { startNoInput.value = n; };
+const getRadius = () => parseInt(markerRadiusInput.value, 10);
+const getStartNo = () => parseInt(startNoInput.value, 10);
+const setStartNo = (n) => { startNoInput.value = n; };
 
 function showToast(msg, duration = 2200) {
   toast.textContent = msg;
@@ -45,11 +56,11 @@ function showToast(msg, duration = 2200) {
 
 // color map for canvas (CSS color names → consistent hex)
 const COLOR_MAP = {
-  red:    '#e53935',
-  blue:   '#1e88e5',
-  green:  '#43a047',
+  red: '#e53935',
+  blue: '#1e88e5',
+  green: '#43a047',
   purple: '#8e24aa',
-  black:  '#212121',
+  black: '#212121',
 };
 
 function cssColor(c) {
@@ -79,7 +90,7 @@ function loadImageFile(file) {
     const img = new Image();
     img.onload = () => {
       state.img = img;
-      canvas.width  = img.width;
+      canvas.width = img.width;
       canvas.height = img.height;
       canvas.classList.add('loaded');    // show canvas, hide blank box
       canvasEmpty.classList.add('hidden');
@@ -102,8 +113,8 @@ document.querySelectorAll('.file-trigger').forEach(input => {
 
 // Drag & Drop onto canvas panel
 const canvasPanel = document.getElementById('canvasPanel');
-canvasPanel.addEventListener('dragover', (e) => { e.preventDefault(); canvasPanel.style.outline='2px dashed #4a62ff'; });
-canvasPanel.addEventListener('dragleave', () => { canvasPanel.style.outline=''; });
+canvasPanel.addEventListener('dragover', (e) => { e.preventDefault(); canvasPanel.style.outline = '2px dashed #4a62ff'; });
+canvasPanel.addEventListener('dragleave', () => { canvasPanel.style.outline = ''; });
 canvasPanel.addEventListener('drop', (e) => {
   e.preventDefault();
   canvasPanel.style.outline = '';
@@ -156,7 +167,7 @@ function updateTable() {
 }
 
 function escHtml(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 // ── Selection ───────────────────────────────────────────
@@ -210,11 +221,11 @@ function canvasCoords(e) {
   const scrollX = wrap.scrollLeft;
   const scrollY = wrap.scrollTop;
   // canvas may be scaled by CSS; compute actual scale
-  const scaleX = canvas.width  / rect.width;
+  const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;
   return {
     x: Math.round((e.clientX - rect.left + scrollX) * scaleX),
-    y: Math.round((e.clientY - rect.top  + scrollY) * scaleY),
+    y: Math.round((e.clientY - rect.top + scrollY) * scaleY),
   };
 }
 
@@ -239,10 +250,10 @@ canvas.addEventListener('mousedown', (e) => {
   // getBoundingClientRect() already accounts for scroll inside the wrap,
   // so we must NOT add wrap.scrollLeft/scrollTop (that would double-count).
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width  / rect.width;
+  const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;
   const x = Math.round((e.clientX - rect.left) * scaleX);
-  const y = Math.round((e.clientY - rect.top)  * scaleY);
+  const y = Math.round((e.clientY - rect.top) * scaleY);
 
   const idx = getClickedMarkerIndex(x, y);
   if (idx !== -1) {
@@ -266,10 +277,10 @@ canvas.addEventListener('mousedown', (e) => {
 canvas.addEventListener('mousemove', (e) => {
   if (state.dragging === null) return;
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width  / rect.width;
+  const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;
   const x = Math.round((e.clientX - rect.left) * scaleX);
-  const y = Math.round((e.clientY - rect.top)  * scaleY);
+  const y = Math.round((e.clientY - rect.top) * scaleY);
 
   const pt = state.points[state.dragging];
   pt.x = x - state.dragOffsetX;
@@ -285,10 +296,10 @@ canvas.addEventListener('contextmenu', (e) => {
   e.preventDefault();
   if (!state.img) return;
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width  / rect.width;
+  const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;
   const x = Math.round((e.clientX - rect.left) * scaleX);
-  const y = Math.round((e.clientY - rect.top)  * scaleY);
+  const y = Math.round((e.clientY - rect.top) * scaleY);
 
   const idx = getClickedMarkerIndex(x, y);
   if (idx === -1) return;
@@ -330,10 +341,27 @@ resetBtn.addEventListener('click', () => {
 exportBtn.addEventListener('click', () => {
   if (!state.img) { showToast('⚠️ 이미지를 먼저 불러오세요.'); return; }
   if (!state.points.length) { showToast('⚠️ 마커가 하나도 없습니다.'); return; }
+  state.exportAction = 'download';
+  exportModal.classList.add('show');
+});
+
+aiWikiBtn.addEventListener('click', () => {
+  if (!state.img) { showToast('⚠️ 이미지를 먼저 불러오세요.'); return; }
+  if (!state.points.length) { showToast('⚠️ 마커가 하나도 없습니다.'); return; }
+  state.exportAction = 'ai';
+  exportModal.classList.add('show');
+});
+
+cancelExportBtn.addEventListener('click', () => {
+  exportModal.classList.remove('show');
+});
+
+confirmExportBtn.addEventListener('click', () => {
+  exportModal.classList.remove('show');
 
   // ① 이미지 다운로드
   const exportCanvas = document.createElement('canvas');
-  exportCanvas.width  = state.img.width;
+  exportCanvas.width = state.img.width;
   exportCanvas.height = state.img.height;
   const ec = exportCanvas.getContext('2d');
   ec.drawImage(state.img, 0, 0);
@@ -357,17 +385,27 @@ exportBtn.addEventListener('click', () => {
     ec.fillText(String(pt.no), pt.x, pt.y);
   });
 
-  const imgLink = document.createElement('a');
-  imgLink.href = exportCanvas.toDataURL('image/png');
-  imgLink.download = '출력물양식_넘버링완성.png';
-  imgLink.click();
-
-  // ② 텍스트 파일 다운로드
+  // ② 텍스트 파일 생성
   const sorted = [...state.points].sort((a, b) => a.no - b.no);
   const numbers = sorted.map(p => p.no);
   const minNo = Math.min(...numbers);
   const maxNo = Math.max(...numbers);
-  let txt = '[마커 기본 정보]\n';
+
+  // 사용자 입력 정보
+  const fileCode = fileCodeInput.value.trim() || '-';
+  const menuCode = menuCodeInput.value.trim() || '-';
+  const menuName = menuNameInput.value.trim() || '-';
+  const author = authorInput.value.trim() || '미상';
+  const wikiUrl = wikiUrlInput.value.trim() || '-';
+
+  let txt = '[설계서 정보]\n';
+  txt += `- 제목: ${fileCode}\n`;
+  txt += `- 메뉴코드: ${menuCode}\n`;
+  txt += `- 메뉴명: ${menuName}\n`;
+  txt += `- 작성자: ${author}\n`;
+  txt += `- 게시글 저장위치 URL: ${wikiUrl}\n\n`;
+
+  txt += '[마커 기본 정보]\n';
   txt += `- 총 마커 개수: ${numbers.length}개\n`;
   txt += `- 마커 번호 범위: ${minNo}번 ~ ${maxNo}번\n`;
   txt += `- 등록된 번호 목록: ${numbers.join(', ')}\n\n`;
@@ -379,12 +417,56 @@ exportBtn.addEventListener('click', () => {
   });
 
   const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
-  const txtLink = document.createElement('a');
-  txtLink.href = URL.createObjectURL(blob);
-  txtLink.download = '출력물양식_마커설명.txt';
-  setTimeout(() => txtLink.click(), 300);  // slight delay so both downloads trigger
 
-  showToast('✅ 이미지와 설명 파일을 저장했습니다!');
+  if (state.exportAction === 'ai') {
+    // 백엔드로 데이터 전송
+    const btnOriginalText = confirmExportBtn.textContent;
+    confirmExportBtn.textContent = '등록 중...⏳';
+    confirmExportBtn.disabled = true;
+    showToast('🚀 AI에게 데이터 전송 중...');
+
+    fetch('http://localhost:3000/api/generate-wiki', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        imageBase64: exportCanvas.toDataURL('image/png'),
+        promptData: txt
+      })
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          showToast('✅ 위키 등록 성공!');
+          console.log('AI Response:', data.aiResponse);
+        } else {
+          showToast('❌ 오류 발생: ' + data.error);
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        showToast('❌ 서버 연결 실패 (서버가 실행 중인지 확인해주세요)');
+      })
+      .finally(() => {
+        confirmExportBtn.textContent = btnOriginalText;
+        confirmExportBtn.disabled = false;
+        exportModal.classList.remove('show');
+      });
+
+  } else {
+    // 기존 다운로드 로직
+    const txtLink = document.createElement('a');
+    txtLink.href = URL.createObjectURL(blob);
+    txtLink.download = '출력물양식_마커설명.txt';
+    setTimeout(() => txtLink.click(), 300);
+
+    const imgLink = document.createElement('a');
+    imgLink.href = exportCanvas.toDataURL('image/png');
+    imgLink.download = '출력물양식_넘버링완성.png';
+    imgLink.click();
+
+    showToast('✅ 이미지와 설명 파일을 저장했습니다!');
+    exportModal.classList.remove('show');
+  }
 });
 
 // ── Keyboard shortcut: Ctrl+Z ────────────────────────────
